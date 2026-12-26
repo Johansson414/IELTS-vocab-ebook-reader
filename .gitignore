@@ -1,0 +1,34 @@
+# Copyrighted books, user notes, and personal materials
+*.pdf
+*.docx
+*.doc
+*.xlsx
+*.pptx
+
+# Audio archives and individual audio files (bring your own)
+*.zip
+*.mp3
+*.wav
+*.m4a
+app/audio/uk/
+app/audio/us/
+
+# Locally generated personal book data (only demo_book_data.js is tracked)
+app/data/book_data.json
+app/data/book_data.js
+
+# Caches, virtualenvs, and build artifacts
+scripts/cache/
+.venv/
+__pycache__/
+*.py[cod]
+dist/
+*.app/
+*.exe
+*.part
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

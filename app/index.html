@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="paper" data-font="md">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>雅思词汇电子书阅读器</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="toolbar" id="toolbar">
+    <div class="toolbar-left">
+      <button class="icon-btn" id="tocToggleBtn" title="目录 (M)" aria-label="打开或收起目录">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="4" y1="6" x2="20" y2="6"></line>
+          <line x1="4" y1="12" x2="15" y2="12"></line>
+          <line x1="4" y1="18" x2="20" y2="18"></line>
+        </svg>
+        <span class="btn-label">目录</span>
+      </button>
+
+      <div class="book-brand" id="bookBrand" title="回到首页">
+        <span class="brand-title" id="brandTitle">雅思词汇电子书</span>
+        <span class="brand-divider">·</span>
+        <span class="brand-chapter" id="toolbarChapter">加载中...</span>
+      </div>
+
+      <button class="back-jump-btn hidden" id="backJumpBtn" title="返回跳转前的位置 (Alt+←)">
+        ← 返回 <span id="backJumpLabel">P002</span>
+      </button>
+    </div>
+
+    <div class="toolbar-center">
+      <div class="search-box" id="searchBox">
+        <svg class="search-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+        </svg>
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="搜索单词、中文释义或页码（/）"
+          autocomplete="off"
+          spellcheck="false"
+        >
+        <button class="search-clear hidden" id="searchClear" aria-label="清空搜索">×</button>
+        <div class="search-results hidden" id="searchResults"></div>
+      </div>
+    </div>
+
+    <div class="toolbar-right">
+      <button class="chip-btn star-filter-btn" id="starFilterBtn" title="查看标星错词">
+        <span class="star-glyph">★</span>
+        <span id="starCount">0</span>
+      </button>
+
+      <div class="audio-controls" title="英音发音设置">
+        <button class="chip-btn audio-mode-btn" id="audioModeBtn" title="切换发音模式：本地英音包 / 浏览器英音">
+          <span class="audio-dot"></span>
+          <span id="audioModeLabel">英音发音</span>
+        </button>
+      </div>
+
+      <div class="seg-group" id="fontGroup" title="字号大小">
+        <button class="seg-btn" data-font="sm">A-</button>
+        <button class="seg-btn active" data-font="md">A</button>
+        <button class="seg-btn" data-font="lg">A+</button>
+      </div>
+
+      <div class="seg-group" id="themeGroup" title="阅读主题">
+        <button class="seg-btn active" data-theme="paper" title="纸质白">纸质</button>
+        <button class="seg-btn" data-theme="sepia" title="护眼米黄">护眼</button>
+        <button class="seg-btn" data-theme="dark" title="夜间模式">夜间</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="toc-drawer" id="tocDrawer" aria-label="章节目录">
+      <div class="toc-header">
+        <div>
+          <div class="toc-title">全书目录</div>
+          <div class="toc-subtitle" id="tocSummary">加载中...</div>
+        </div>
+        <button class="icon-btn" id="tocCloseBtn" aria-label="关闭目录">×</button>
+      </div>
+      <div class="toc-list" id="tocList"></div>
+    </aside>
+
+    <div class="toc-backdrop hidden" id="tocBackdrop"></div>
+
+    <main class="reader-stage" id="readerStage">
+      <article class="book-sheet" id="bookSheet">
+        <div class="book-page-loading" id="loadingState">正在加载电子书...</div>
+      </article>
+
+      <nav class="page-nav" id="pageNav" aria-label="翻页导航">
+        <button class="nav-btn" id="prevPageBtn" title="上一页 (←)">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          <span>上一页</span>
+        </button>
+
+        <div class="page-jumper">
+          <span class="page-prefix">P</span>
+          <input type="number" id="pageInput" min="1" max="4" value="1" aria-label="输入页码跳转">
+          <span class="page-total">/ <span id="totalPagesLabel">4</span></span>
+        </div>
+
+        <button class="nav-btn" id="nextPageBtn" title="下一页 (→)">
+          <span>下一页</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </nav>
+    </main>
+  </div>
+
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- 错词标星列表 -->
+  <script src="data/starred_words.js"></script>
+  <!-- 开源原创演示词库（10 词 / 2 章，不含任何受版权保护教材内容） -->
+  <script src="data/demo_book_data.js"></script>
+  <!-- 可选：导入你本地生成的个人词库 app/data/book_data.js，会自动覆盖演示词库 -->
+  <script src="data/book_data.js" onerror="void 0"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+name: Build Cross-Platform Releases
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ "v*" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build Windows Standalone EXE
+        shell: cmd
+        run: desktop\windows\build_windows.bat
+
+      - name: Package Windows ZIP
+        shell: pwsh
+        run: Compress-Archive -Path dist\windows\* -DestinationPath IELTSVocabReader-Windows.zip -Force
+
+      - name: Upload Windows Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: IELTSVocabReader-Windows
+          path: IELTSVocabReader-Windows.zip
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build macOS Standalone App
+        run: |
+          chmod +x desktop/macos/build_macos.sh
+          ./desktop/macos/build_macos.sh
+
+      - name: Package macOS ZIP
+        run: |
+          cd dist/macos
+          ditto -c -k --sequesterRsrc --keepParent IELTSVocabReader.app ../../IELTSVocabReader-macOS.zip
+
+      - name: Upload macOS Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: IELTSVocabReader-macOS
+          path: IELTSVocabReader-macOS.zip
+
+  release:
+    needs: [ build-windows, build-macos ]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/IELTSVocabReader-Windows.zip
+            artifacts/IELTSVocabReader-macOS.zip
+          generate_release_notes: true
